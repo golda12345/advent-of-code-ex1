@@ -9,7 +9,6 @@ fn first(file_path: &str) -> io::Result<()> {
     for line in reader.lines() {
         let line_numbers = line?
             .chars()
-            .into_iter()
             .filter(|c| c.is_numeric())
             .map(|c| c.to_digit(10).unwrap())
             .collect::<Vec<_>>();
@@ -44,7 +43,7 @@ fn second(file_path: &str) -> io::Result<()> {
         let mut numbers_to_index: BTreeMap<usize, u32> = BTreeMap::new();
 
         for key in literal_to_digit.keys() {
-            let x: BTreeMap<usize, u32> = (&line)
+            let x: BTreeMap<usize, u32> = (line)
                 .to_lowercase()
                 .match_indices(key)
                 .map(|(i, lit)| (i, literal_to_digit[lit]))
@@ -54,7 +53,7 @@ fn second(file_path: &str) -> io::Result<()> {
 
         let x: BTreeMap<usize, u32> = line
             .char_indices()
-            .filter(|(_, c)| c.is_digit(10))
+            .filter(|(_, c)| c.is_ascii_digit())
             .map(|(i, c)| (i, c.to_digit(10).unwrap()))
             .collect();
         numbers_to_index.extend(x);
