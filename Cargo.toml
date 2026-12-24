@@ -1,0 +1,9 @@
+[package]
+name = "ex1"
+version = "0.1.0"
+edition = "2024"
+default-run = "ex1"
+
+[dependencies]
+anyhow = "1.0.105"
+thiserror = "2.0.24"
