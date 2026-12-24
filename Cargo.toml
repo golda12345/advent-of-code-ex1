@@ -5,3 +5,5 @@ edition = "2024"
 default-run = "ex1"
 
 [dependencies]
+anyhow = "1.0.105"
+thiserror = "2.0.24"

@@ -1,19 +1,30 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
-use std::io::{self, BufRead, BufReader};
+use std::io::{BufRead, BufReader};
+use thiserror::Error;
 
-fn first(file_path: &str) -> io::Result<()> {
+#[derive(Debug, Error)]
+enum DataError {
+    #[error("parsed data is invalid")]
+    InvalidData,
+    #[error("cant read the file")]
+    Io(#[from] std::io::Error),
+}
+
+fn first(file_path: &str) -> Result<(), DataError> {
     let reader = BufReader::new(File::open(file_path)?);
 
     let mut values: Vec<u32> = Vec::new();
     for line in reader.lines() {
         let line_numbers = line?
             .chars()
-            .filter(|c| c.is_numeric())
-            .map(|c| c.to_digit(10).unwrap())
+            .filter_map(|c| c.to_digit(10))
             .collect::<Vec<_>>();
 
-        values.push(line_numbers.first().unwrap() * 10 + line_numbers.last().unwrap());
+        match (line_numbers.first(), line_numbers.last()) {
+            (Some(first), Some(last)) => values.push(first * 10 + last),
+            _ => return Err(DataError::InvalidData),
+        }
     }
 
     println!("sum is {}", values.iter().sum::<u32>());
@@ -21,7 +32,7 @@ fn first(file_path: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn second(file_path: &str) -> io::Result<()> {
+fn second(file_path: &str) -> Result<(), DataError> {
     let literal_to_digit = HashMap::from([
         ("zero", 0),
         ("one", 1),
@@ -69,7 +80,9 @@ fn second(file_path: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn main() -> io::Result<()> {
+fn main() -> anyhow::Result<()> {
     first("input.txt")?;
-    second("input.txt")
+    second("input.txt")?;
+
+    Ok(())
 }
